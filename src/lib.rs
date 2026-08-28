@@ -5,6 +5,11 @@
 
 use core::ffi::{c_char, c_int, c_long, c_short, c_uchar, c_uint, c_ulong, c_ushort, c_void};
 
+// Keep libz-sys in the final native-link graph when bundled libpng refers to
+// zlib symbols only from C object files.
+#[cfg(feature = "bundled")]
+extern crate libz_sys;
+
 mod tt_tables;
 pub use crate::tt_tables::*;
 
