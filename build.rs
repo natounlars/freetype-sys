@@ -95,7 +95,22 @@ fn main() {
     println!("cargo:rustc-link-lib=z");
 
     let mut build = cc::Build::new();
-    build.include("libpng").include("libz-sys/src/zlib");
+    build.include("libpng");
+
+    // The crates.io package does not contain the repository's libz-sys
+    // submodule.  Use the include directory exported by the libz-sys build
+    // script instead, which also follows whichever zlib source it selected.
+    if let Ok(include_paths) = env::var("DEP_Z_INCLUDE") {
+        for path in include_paths.split(',').filter(|path| !path.is_empty()) {
+            build.include(path);
+        }
+    }
+
+    // libz-sys builds a static zlib on MSVC.  Keep libpng's declarations in
+    // sync so it does not request DLL-import symbols at link time.
+    if env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
+        build.define("ZLIB_STATIC", None);
+    }
     build
         .file("libpng/png.c")
         .file("libpng/pngerror.c")
