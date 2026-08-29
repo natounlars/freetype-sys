@@ -130,10 +130,11 @@ fn main() {
 
     let arch = std::env::var("CARGO_CFG_TARGET_ARCH").unwrap();
     if arch == "arm" || arch == "aarch64" {
+        // libpng's filter_neon.S is an obsolete compatibility stub.  Upstream
+        // builds use the intrinsics sources, and MSVC cannot compile .S files.
         build
             .file("libpng/arm/arm_init.c")
             .file("libpng/arm/filter_neon_intrinsics.c")
-            .file("libpng/arm/filter_neon.S")
             .file("libpng/arm/palette_neon_intrinsics.c");
     }
 
